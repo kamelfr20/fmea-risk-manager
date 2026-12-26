@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FMEA Risk Manager</title>
+<style>
+:root{
+  --bg:#0a101d; --bg2:#0e1626; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09); --text:#e8edf6; --muted:#93a1b8; --accent:#f5a623; --accent2:#ff7847;
+  --green:#2ecc71; --yellow:#f5c542; --red:#ff5252; --blue:#4da3ff; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:
+  radial-gradient(1100px 600px at 85% -10%,rgba(245,166,35,.14),transparent 60%),
+  radial-gradient(900px 700px at -10% 110%,rgba(77,163,255,.12),transparent 60%),
+  linear-gradient(160deg,var(--bg),var(--bg2));color:var(--text);min-height:100vh}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:#131e33}
+label{font-size:12px;color:var(--muted);display:block;margin:0 0 5px;font-weight:600;letter-spacing:.02em}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:11px;
+  padding:9px 16px;font-weight:600;transition:.15s;display:inline-flex;gap:7px;align-items:center}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1206;border:none}
+.btn.danger:hover{border-color:var(--red);color:var(--red)}
+.btn.small{padding:5px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginCard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:38px 34px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.logoBadge{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 12px 30px rgba(245,166,35,.35)}
+.loginCard h1{font-size:26px;margin:18px 0 4px}
+.loginCard p{color:var(--muted);font-size:14px;margin-bottom:24px}
+.loginCard .field{margin-bottom:14px}
+.langSwitch{display:flex;gap:6px}
+.langSwitch button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:5px 12px;font-weight:700}
+.langSwitch button.on{color:#1a1206;background:var(--accent);border-color:var(--accent)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+#appView{display:none;grid-template-columns:248px 1fr;min-height:100vh}
+aside{background:rgba(8,13,24,.72);border-right:1px solid var(--line);padding:22px 16px;
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:12px;align-items:center;padding:2px 6px 20px}
+.brand .logoBadge{width:44px;height:44px;font-size:21px;border-radius:13px}
+.brand b{font-size:16px;display:block;line-height:1.15}
+.brand span{font-size:11px;color:var(--muted)}
+.navBtn{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:transparent;border:none;
+  color:var(--muted);padding:11px 13px;border-radius:12px;font-weight:600;font-size:14.5px;transition:.15s}
+.navBtn:hover{color:var(--text);background:var(--card)}
+.navBtn.on{color:var(--text);background:linear-gradient(90deg,rgba(245,166,35,.18),rgba(255,120,71,.08));
+  box-shadow:inset 3px 0 0 var(--accent)}
+.navBtn .cnt{margin-left:auto;background:var(--red);color:#fff;font-size:11px;border-radius:20px;padding:1px 8px;font-weight:800}
+.sideFoot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.userChip{display:flex;gap:10px;align-items:center;padding:0 6px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#7b5cff);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.userChip b{font-size:13.5px;display:block}
+.userChip span{font-size:11.5px;color:var(--muted)}
+main{padding:28px 32px 60px;max-width:1500px;width:100%;margin:0 auto}
+.topBar{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.topBar h2{font-size:24px}
+.topBar .sub{color:var(--muted);font-size:13.5px}
+.spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:auto -30px -45px auto;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,var(--glow,rgba(245,166,35,.25)),transparent 70%)}
+.kpi .v{font-size:34px;font-weight:800;line-height:1}
+.kpi .l{color:var(--muted);font-size:12.5px;margin-top:7px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}#appView{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}main{padding:20px 16px 50px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel h3{font-size:15.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+canvas.chart{width:100%;height:250px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;
+  padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+tr.rowHover:hover td{background:rgba(255,255,255,.03)}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:800}
+.pill.green{background:rgba(46,204,113,.16);color:var(--green)}
+.pill.yellow{background:rgba(245,197,66,.16);color:var(--yellow)}
+.pill.red{background:rgba(255,82,82,.16);color:var(--red)}
+.pill.grey{background:rgba(147,161,184,.16);color:var(--muted)}
+.pill.blue{background:rgba(77,163,255,.16);color:var(--blue)}
+.rpn{font-weight:800;font-size:15px}
+.rateCell{text-align:center;font-weight:700}
+.projGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.projCard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;cursor:pointer;transition:.15s}
+.projCard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.projCard h3{font-size:16.5px;margin-bottom:6px}
+.projCard p{color:var(--muted);font-size:13px;min-height:36px}
+.projMeta{display:flex;gap:14px;margin-top:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.riskBar{height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;display:flex;margin-top:12px}
+.riskBar i{display:block;height:100%}
+.modalBack{position:fixed;inset:0;background:rgba(4,8,16,.72);backdrop-filter:blur(5px);
+  display:none;align-items:flex-start;justify-content:center;padding:34px 16px;z-index:50;overflow:auto}
+.modalBack.open{display:flex}
+.modal{width:min(880px,100%);background:#101a2e;border:1px solid var(--line);border-radius:20px;padding:26px 28px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.modal h3{font-size:19px;margin-bottom:18px}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formGrid .full{grid-column:1/-1}
+@media(max-width:640px){.formGrid{grid-template-columns:1fr}}
+.rateDesc{font-size:12px;color:var(--accent);min-height:15px;margin-top:4px}
+.modalFoot{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.actionRow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;margin-bottom:9px;align-items:end}
+@media(max-width:760px){.actionRow{grid-template-columns:1fr 1fr}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#16233c;
+  border:1px solid var(--accent);color:var(--text);padding:12px 22px;border-radius:13px;font-weight:600;
+  transition:.3s;z-index:99;box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .search{max-width:280px}
+.guideGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.cpPanel{border-color:rgba(245,166,35,.45)}
+.cpPanel.ready{border-color:rgba(46,204,113,.5)}
+.cpIssues{margin:10px 0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.75}
+.cpIssues b{color:var(--yellow)}
+.cpTable input{padding:6px 8px;font-size:13px;min-width:92px}
+.cpTable td{min-width:104px}
+.progressBar{height:9px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.progressBar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));transition:.3s}
+.overdue{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="loginView">
+  <div class="loginCard">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="logoBadge">⚠️</div>
+      <div class="langSwitch">
+        <button id="langFr" onclick="setLang('fr')">FR</button>
+        <button id="langEn" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+    <h1>FMEA Risk Manager</h1>
+    <p data-i18n="loginSub"></p>
+    <div class="field"><label data-i18n="username"></label><input id="loginUser" autocomplete="username"></div>
+    <div class="field"><label data-i18n="password"></label><input id="loginPass" type="password" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%;justify-content:center;padding:12px" onclick="doLogin()" data-i18n="signIn"></button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="appView">
+  <aside>
+    <div class="brand"><div class="logoBadge">⚠️</div>
+      <div><b>FMEA Risk<br>Manager</b><span data-i18n="brandSub"></span></div></div>
+    <button class="navBtn" data-view="dashboard" onclick="showView('dashboard')">📊 <span data-i18n="navDashboard"></span></button>
+    <button class="navBtn" data-view="projects" onclick="showView('projects')">🗂️ <span data-i18n="navProjects"></span></button>
+    <button class="navBtn" data-view="actions" onclick="showView('actions')">✅ <span data-i18n="navActions"></span><span class="cnt" id="overdueCnt" hidden></span></button>
+    <button class="navBtn" data-view="guides" onclick="showView('guides')">📖 <span data-i18n="navGuides"></span></button>
+    <button class="navBtn" data-view="admin" id="navAdmin" onclick="showView('admin')">👥 <span data-i18n="navAdmin"></span></button>
+    <div class="sideFoot">
+      <div class="langSwitch">
+        <button id="langFr2" onclick="setLang('fr')">Français</button>
+        <button id="langEn2" onclick="setLang('en')">English</button>
+      </div>
+      <div class="userChip"><div class="avatar" id="avatar">?</div>
+        <div><b id="userName"></b><span id="userRole"></span></div></div>
+      <button class="btn small" onclick="doLogout()">⏻ <span data-i18n="logout"></span></button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div class="modalBack" id="modalBack"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".xls,.xlsx,.csv" hidden>
+<script>
+'use strict';
+const I18N = {
+fr:{loginSub:"Analyse des modes de défaillance et de leurs effets — AMDEC / FMEA",username:"Nom d'utilisateur",password:"Mot de passe",
+signIn:"Se connecter",brandSub:"AMDEC · Risques · Actions",navDashboard:"Tableau de bord",navProjects:"Projets FMEA",
+navActions:"Actions correctives",navGuides:"Guides de cotation",navAdmin:"Utilisateurs & réglages",logout:"Déconnexion",
+role_admin:"Administrateur",role_editor:"Éditeur",role_viewer:"Lecteur",badCred:"Identifiants incorrects",
+dashTitle:"Tableau de bord des risques",dashSub:"Vue d'ensemble de toutes les analyses FMEA",
+kProjects:"Projets",kItems:"Modes de défaillance",kRed:"Risques critiques",kOverdue:"Actions en retard",kAvgRpn:"IPR moyen",
+pareto:"Pareto des IPR (top risques)",byZone:"Répartition par zone",topRisks:"Risques prioritaires",noData:"Aucune donnée pour le moment",
+projectsTitle:"Projets FMEA",projectsSub:"Design, Process, System, Machine, Software, Service, Safety, Maintenance",newProject:"Nouveau projet",importBtn:"Importer Excel",
+items:"lignes",team:"Équipe",revision:"Révision",updated:"Modifié le",allTypes:"Tous les types",includeExamples:"Démarrer avec les lignes d’exemple du type",importType:"Type du nouveau projet",typesTitle:"Types de FMEA",
+back:"Retour",addItem:"Ajouter une ligne",exportXlsx:"Export Excel",exportPdf:"Export PDF",editProject:"Modifier le projet",
+search:"Rechercher…",allZones:"Toutes les zones",allLevels:"Tous niveaux",level_red:"Critique",level_yellow:"À surveiller",level_green:"Maîtrisé",
+colZone:"Zone",colProcess:"Processus / Activité",colFailure:"Mode de défaillance",colEffect:"Effet",colS:"G",colCause:"Cause",
+colO:"F",colControls:"Contrôles actuels",colD:"D",colRpn:"IPR",colAfter:"IPR après",colActions:"Actions",
+severity:"Gravité (S)",occurrence:"Fréquence (O)",detection:"Détection (D)",
+itemNew:"Nouveau mode de défaillance",itemEdit:"Modifier le mode de défaillance",save:"Enregistrer",cancel:"Annuler",del:"Supprimer",
+confirmDelItem:"Supprimer cette ligne ?",confirmDelProject:"Supprimer ce projet et toutes ses lignes ?",
+actionsTitle:"Actions correctives",actionsSub:"Toutes les actions, tous projets confondus",
+colAction:"Action",colOwner:"Responsable",colDue:"Échéance",colStatus:"Statut",colProject:"Projet",
+st_open:"À faire",st_in_progress:"En cours",st_done:"Terminée",overdue:"en retard",dueToday:"aujourd'hui",
+filterAll:"Toutes",filterOpen:"Ouvertes",filterOverdue:"En retard",filterDone:"Terminées",
+guidesTitle:"Guides de cotation",guidesSub:"Échelles de 1 à 10 — choisissez par la description, pas seulement par le chiffre",
+guideS:"Gravité de l'effet",guideO:"Fréquence d'apparition",guideD:"Probabilité de détection",
+adminTitle:"Utilisateurs & réglages",adminSub:"Comptes, rôles, seuils IPR et entreprise",
+users:"Utilisateurs",addUser:"Ajouter un utilisateur",assignedProjects:"Projets FMEA imposés",allProjects:"Tous les projets",noAssigned:"Aucun projet imposé — demandez à l'administrateur de vous affecter un projet FMEA.",scopeHint:"L'utilisateur ne voit et ne modifie que les projets imposés (lecteur : lecture seule). L'administrateur voit tout.",myScope:"Vos projets imposés uniquement",displayName:"Nom affiché",role:"Rôle",newPassword:"Nouveau mot de passe (vide = inchangé)",
+thresholds:"Seuils IPR",thYellow:"Seuil jaune (à surveiller dès)",thRed:"Seuil rouge (critique dès)",saveSettings:"Enregistrer les seuils",
+companyTitle:"Entreprise (en-tête des exports)",companyName:"Nom de l'entreprise",companyLogo:"Logo (PNG ou JPG, max 1,5 Mo)",
+logoHint:"Le logo et le nom apparaissent dans l'en-tête des exports Excel FMEA et Plan de Surveillance (nom aussi en PDF).",
+saveCompany:"Enregistrer l'entreprise",removeLogo:"Retirer le logo",noLogo:"Aucun logo",logoTooLarge:"Logo trop volumineux (max 1,5 Mo)",logoBadType:"Format refusé : PNG ou JPG uniquement",
+projName:"Nom du projet",projType:"Type",projDesc:"Description",projTeam:"Équipe (séparée par des virgules)",projRev:"Révision",
+projectNew:"Nouveau projet FMEA",projectEdit:"Modifier le projet",
+importTitle:"Import Excel",importDone:"lignes importées",importAsNew:"Créer un nouveau projet avec ces lignes",
+importInto:"Ajouter au projet ouvert",importFail:"Import impossible : en-tête FMEA non reconnu dans ce fichier",
+saved:"Enregistré",deleted:"Supprimé",readOnly:"Lecture seule : votre rôle ne permet pas de modifier",
+rpnCalc:"IPR = G × F × D",beforeAfter:"Avant → Après",addAction:"Ajouter une action",
+newRatings:"Nouvelle cotation après action",optional:"optionnel",
+changePwWarn:"Pensez à changer le mot de passe par défaut (admin) dans Utilisateurs & réglages.",
+confirmDelUser:"Supprimer cet utilisateur ?",userExists:"Cet utilisateur existe déjà",
+cpBtn:"Extraire le plan",cpTitle:"Plan",cpReady:"AMDEC complète — document prêt",
+cpIncomplete:"AMDEC incomplète — complétez les points ci-dessous pour activer l'extraction",
+cpRule:"Règle : chaque ligne renseignée (zone, processus, défaillance, effet, cause, contrôles, cotations) et chaque ligne critique (IPR ≥ seuil rouge ou gravité ≥ 9) avec action, responsable et échéance.",
+cpMissing:"manquant",cpNoItems:"Aucune ligne dans l'AMDEC",cpCriticalNoAction:"ligne critique sans action corrective",
+cpNoOwner:"action critique sans responsable",cpNoDue:"action critique sans échéance",cpRow:"Ligne",
+cpBackFmea:"Retour à l'AMDEC",cpPartNumber:"Référence pièce",cpPartName:"Désignation pièce",cpCustomer:"Client",
+cpSupplier:"Fournisseur / Usine",cpPhase:"Phase",cpApprovals:"Approbations",cpApprQuality:"Qualité",
+cpApprProduction:"Production",cpApprCustomer:"Client",
+cpColStep:"Étape processus",cpColEquipment:"Équipement",cpColChar:"Caractéristique à surveiller",cpColClass:"Classe",
+cpColSpec:"Spécification / Tolérance",cpColMethod:"Méthode de contrôle",cpColFreq:"Fréquence",cpColSample:"Échantillon",
+cpColOwner:"Responsable",cpColReaction:"Plan de réaction",cpSpecWarn:"spécifications à définir",
+cpHint:"Champs modifiables : ils sont sauvegardés par projet et repris dans les exports Excel et PDF.",
+cpClassHint:"CC = caractéristique critique (gravité ≥ 9), SC = caractéristique spéciale (IPR critique)."},
+en:{loginSub:"Failure Mode and Effects Analysis — FMEA / AMDEC",username:"Username",password:"Password",
+signIn:"Sign in",brandSub:"FMEA · Risks · Actions",navDashboard:"Dashboard",navProjects:"FMEA Projects",
+navActions:"Corrective Actions",navGuides:"Rating Guides",navAdmin:"Users & Settings",logout:"Log out",
+role_admin:"Administrator",role_editor:"Editor",role_viewer:"Viewer",badCred:"Invalid credentials",
+dashTitle:"Risk Dashboard",dashSub:"Overview of all FMEA analyses",
+kProjects:"Projects",kItems:"Failure modes",kRed:"Critical risks",kOverdue:"Overdue actions",kAvgRpn:"Average RPN",
+pareto:"RPN Pareto (top risks)",byZone:"Breakdown by zone",topRisks:"Priority risks",noData:"No data yet",
+projectsTitle:"FMEA Projects",projectsSub:"Design, Process, System, Machine, Software, Service, Safety, Maintenance",newProject:"New project",importBtn:"Import Excel",
+items:"rows",team:"Team",revision:"Revision",updated:"Updated",allTypes:"All types",includeExamples:"Start with the example rows for this type",importType:"New project type",typesTitle:"FMEA Types",
+back:"Back",addItem:"Add row",exportXlsx:"Export Excel",exportPdf:"Export PDF",editProject:"Edit project",
+search:"Search…",allZones:"All zones",allLevels:"All levels",level_red:"Critical",level_yellow:"Watch",level_green:"Controlled",
+colZone:"Zone / Area",colProcess:"Process / Activity",colFailure:"Failure Mode",colEffect:"Effect",colS:"S",colCause:"Cause",
+colO:"O",colControls:"Current Controls",colD:"D",colRpn:"RPN",colAfter:"RPN after",colActions:"Actions",
+severity:"Severity (S)",occurrence:"Occurrence (O)",detection:"Detection (D)",
+itemNew:"New failure mode",itemEdit:"Edit failure mode",save:"Save",cancel:"Cancel",del:"Delete",
+confirmDelItem:"Delete this row?",confirmDelProject:"Delete this project and all its rows?",
+actionsTitle:"Corrective Actions",actionsSub:"All actions across all projects",
+colAction:"Action",colOwner:"Owner",colDue:"Due date",colStatus:"Status",colProject:"Project",
+st_open:"To do",st_in_progress:"In progress",st_done:"Done",overdue:"overdue",dueToday:"today",
+filterAll:"All",filterOpen:"Open",filterOverdue:"Overdue",filterDone:"Done",
+guidesTitle:"Rating Guides",guidesSub:"Scales from 1 to 10 — choose by description, not only by number",
+guideS:"Severity of effect",guideO:"Occurrence likelihood",guideD:"Detection likelihood",
+adminTitle:"Users & Settings",adminSub:"Accounts, roles, RPN thresholds and company",
+users:"Users",addUser:"Add user",assignedProjects:"Assigned FMEA projects",allProjects:"All projects",noAssigned:"No assigned project — ask the administrator to assign you an FMEA project.",scopeHint:"The user only sees and edits assigned projects (viewer: read-only). The administrator sees everything.",myScope:"Your assigned projects only",displayName:"Display name",role:"Role",newPassword:"New password (empty = unchanged)",
+thresholds:"RPN thresholds",thYellow:"Yellow threshold (watch from)",thRed:"Red threshold (critical from)",saveSettings:"Save thresholds",
+companyTitle:"Company (export header)",companyName:"Company name",companyLogo:"Logo (PNG or JPG, max 1.5 MB)",
+logoHint:"The logo and name appear in the header of FMEA and Control Plan Excel exports (name also in PDF).",
+saveCompany:"Save company",removeLogo:"Remove logo",noLogo:"No logo",logoTooLarge:"Logo too large (max 1.5 MB)",logoBadType:"Rejected format: PNG or JPG only",
+projName:"Project name",projType:"Type",projDesc:"Description",projTeam:"Team (comma separated)",projRev:"Revision",
+projectNew:"New FMEA project",projectEdit:"Edit project",
+importTitle:"Excel import",importDone:"rows imported",importAsNew:"Create a new project with these rows",
+importInto:"Add to the open project",importFail:"Import failed: no FMEA header recognized in this file",
+saved:"Saved",deleted:"Deleted",readOnly:"Read-only: your role cannot edit",
+rpnCalc:"RPN = S × O × D",beforeAfter:"Before → After",addAction:"Add action",
+newRatings:"New rating after action",optional:"optional",
+changePwWarn:"Remember to change the default admin password in Users & Settings.",
+confirmDelUser:"Delete this user?",userExists:"This user already exists",
+cpBtn:"Extract plan",cpTitle:"Plan",cpReady:"FMEA complete — document ready",
+cpIncomplete:"FMEA incomplete — complete the items below to enable extraction",
+cpRule:"Rule: every row filled in (zone, process, failure mode, effect, cause, controls, ratings) and every critical row (RPN ≥ red threshold or severity ≥ 9) with an action, owner and due date.",
+cpMissing:"missing",cpNoItems:"No rows in the FMEA",cpCriticalNoAction:"critical row without corrective action",
+cpNoOwner:"critical action without owner",cpNoDue:"critical action without due date",cpRow:"Row",
+cpBackFmea:"Back to FMEA",cpPartNumber:"Part number",cpPartName:"Part name",cpCustomer:"Customer",
+cpSupplier:"Supplier / Plant",cpPhase:"Phase",cpApprovals:"Approvals",cpApprQuality:"Quality",
+cpApprProduction:"Production",cpApprCustomer:"Customer",
+cpColStep:"Process step",cpColEquipment:"Equipment",cpColChar:"Characteristic to monitor",cpColClass:"Class",
+cpColSpec:"Specification / Tolerance",cpColMethod:"Control method",cpColFreq:"Frequency",cpColSample:"Sample",
+cpColOwner:"Owner",cpColReaction:"Reaction plan",cpSpecWarn:"specifications to define",
+cpHint:"Editable fields: saved per project and used in the Excel and PDF exports.",
+cpClassHint:"CC = critical characteristic (severity ≥ 9), SC = special characteristic (critical RPN)."}
+};
+const GUIDES = {
+S:{fr:["Aucun effet","Effet mineur, client ne remarque presque pas","Effet faible, gêne légère","Effet faible, client mécontent","Effet modéré, fonction dégradée","Effet modéré, fonction secondaire perdue","Effet important, performance réduite","Effet très important, fonction principale perdue","Dangereux avec avertissement / non-conformité","Dangereux sans avertissement"],
+   en:["No effect","Minor effect, customer barely notices","Low effect, slight annoyance","Low effect, customer dissatisfied","Moderate effect, degraded function","Moderate effect, secondary function lost","High effect, reduced performance","Very high effect, primary function lost","Hazardous with warning / non-compliance","Hazardous without warning"]},
+O:{fr:["Quasi impossible (< 1 / 500 000)","Très rare (1 / 150 000)","Rare (1 / 15 000)","Peu fréquent (1 / 2 000)","Occasionnel (1 / 400)","Occasionnel (1 / 80)","Fréquent (1 / 20)","Fréquent (1 / 8)","Très fréquent (1 / 3)","Quasi certain (> 1 / 2)"],
+   en:["Remote (< 1 in 500,000)","Very low (1 in 150,000)","Low (1 in 15,000)","Relatively low (1 in 2,000)","Occasional (1 in 400)","Occasional (1 in 80)","Frequent (1 in 20)","Frequent (1 in 8)","Very frequent (1 in 3)","Almost certain (> 1 in 2)"]},
+D:{fr:["Détection quasi certaine","Très forte probabilité de détection","Forte probabilité de détection","Probabilité assez forte","Probabilité moyenne","Probabilité faible","Probabilité très faible","Détection improbable","Détection très improbable","Aucune détection possible"],
+   en:["Almost certain detection","Very high detection likelihood","High detection likelihood","Moderately high likelihood","Moderate likelihood","Low likelihood","Very low likelihood","Remote likelihood","Very remote likelihood","No detection possible"]}
+};
+let lang = localStorage.getItem('fmea-lang') || 'fr';
+let token = localStorage.getItem('fmea-token') || '';
+let me = null, state = { projects: [], settings: { thresholds: { yellow: 80, red: 160 } }, users: [] };
+let view = 'dashboard', openProjectId = null, actionFilter = 'all';
+let itemSearch = '', itemZone = '', itemLevel = '', projTypeFilter = '';
+let TEMPLATES = null;
+let pendingLogo = null; // logo entreprise en attente d'enregistrement (page Utilisateurs & réglages)
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.fr[k] || k;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-6);
+const rpnOf = it => it.severity * it.occurrence * it.detection;
+function rpnAfterOf(it) {
+  const done = (it.actions || []).filter(a => a.newS && a.newO && a.newD);
+  if (!done.length) return null;
+  const a = done[done.length - 1];
+  return a.newS * a.newO * a.newD;
+}
+function levelOf(rpn) {
+  const th = state.settings.thresholds;
+  return rpn >= th.red ? 'red' : rpn >= th.yellow ? 'yellow' : 'green';
+}
+const canEdit = () => me && (me.role === 'admin' || me.role === 'editor');
+/* ---- Types FMEA v3 : gabarits fournis par le serveur (/api/templates) ---- */
+const TYPE_ORDER = ['design','process','system','machine','software','service','safety','maintenance'];
+const normalizeType = ty => ty === 'product' ? 'design' : (TYPE_ORDER.includes(ty) ? ty : 'process');
+function typeCfg(projectOrType) {
+  const ty = normalizeType(typeof projectOrType === 'string' ? projectOrType : (projectOrType || {}).type);
+  if (TEMPLATES && TEMPLATES.types[ty]) return TEMPLATES.types[ty];
+  return { code: 'PFMEA', name: { fr: 'Process (PFMEA)', en: 'Process (PFMEA)' },
+    desc: { fr: '', en: '' },
+    cols: { zone: { fr: 'Zone', en: 'Zone' }, process: { fr: 'Processus', en: 'Process' },
+      failure: { fr: 'Mode de défaillance', en: 'Failure Mode' }, effect: { fr: 'Effet', en: 'Effect' },
+      cause: { fr: 'Cause', en: 'Cause' }, controls: { fr: 'Contrôles actuels', en: 'Current Controls' } },
+    plan: { title: { fr: 'Plan de Surveillance', en: 'Control Plan' }, short: { fr: 'Surveillance', en: 'Control Plan' },
+      extract: { fr: 'Extraire le Plan de Surveillance', en: 'Extract Control Plan' },
+      step: { fr: 'Étape processus', en: 'Process Step' }, equipment: { fr: 'Équipement', en: 'Equipment' },
+      characteristic: { fr: 'Caractéristique à surveiller', en: 'Characteristic to Monitor' },
+      spec: { fr: 'Spécification / Tolérance', en: 'Specification / Tolerance' },
+      method: { fr: 'Méthode de contrôle', en: 'Control Method' },
+      ref: { fr: 'Référence pièce', en: 'Part Number' }, refName: { fr: 'Désignation pièce', en: 'Part Name' },
+      customer: { fr: 'Client', en: 'Customer' }, supplier: { fr: 'Fournisseur / Usine', en: 'Supplier / Plant' },
+      phase: { fr: 'Production', en: 'Production' },
+      freq: { red: { fr: '100 %', en: '100%' }, yellow: { fr: 'Échantillonnage renforcé', en: 'Reinforced sampling' },
+        green: { fr: 'Échantillonnage', en: 'Sampling' } },
+      sample: { red: { fr: '100 %', en: '100%' }, yellow: { fr: '5 pièces', en: '5 parts' }, green: { fr: '5 pièces', en: '5 parts' } },
+      reaction: { fr: "Arrêter, isoler, alerter le chef d'équipe", en: 'Stop, segregate, alert the team leader' } } };
+}
+const loc = o => (o && (o[lang] || o.fr)) || '';
+const typeName = x => loc(typeCfg(x).name);
+const colLabel = (x, f) => loc(typeCfg(x).cols[f]);
+const planCfg = x => typeCfg(x).plan;
+const planTitle = x => loc(planCfg(x).title);
+const planShort = x => loc(planCfg(x).short);
+const planExtract = x => loc(planCfg(x).extract);
+function exampleItems(ty) {
+  const rows = (TEMPLATES && TEMPLATES.examples[normalizeType(ty)]) || [];
+  return rows.map(r => ({ id: uid(), zone: r[0], process: r[1], failureMode: r[2], effect: r[3],
+    severity: r[4], cause: r[5], occurrence: r[6], controls: r[7], detection: r[8],
+    actions: JSON.parse(JSON.stringify(r[9] || [])) }));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+async function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({ 'Authorization': 'Bearer ' + token }, opts.headers || {});
+  const r = await fetch(path, opts);
+  if (r.status === 401 && path !== '/api/login') { doLogout(); throw new Error('unauthorized'); }
+  return r;
+}
+let saveTimer = null;
+function persist() {
+  if (!canEdit()) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    await api('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projects: state.projects, settings: state.settings }) });
+  }, 350);
+}
+function setLang(l) {
+  lang = l; localStorage.setItem('fmea-lang', l);
+  document.documentElement.lang = l;
+  for (const id of ['langFr','langFr2']) document.getElementById(id).classList.toggle('on', l === 'fr');
+  for (const id of ['langEn','langEn2']) document.getElementById(id).classList.toggle('on', l === 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  if (me) { updateUserChip(); render(); }
+}
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }) });
+  if (!r.ok) { document.getElementById('loginErr').textContent = t('badCred'); return; }
+  const data = await r.json();
+  token = data.token; localStorage.setItem('fmea-token', token);
+  await loadState();
+  if (username.toLowerCase() === 'admin' && password === 'admin123') toast(t('changePwWarn'));
+}
+function doLogout() {
+  token = ''; me = null; localStorage.removeItem('fmea-token');
+  document.getElementById('appView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+}
+async function loadState() {
+  const r = await api('/api/state');
+  if (!r.ok) { doLogout(); return; }
+  state = await r.json(); me = state.me;
+  for (const pr of state.projects) pr.type = normalizeType(pr.type);
+  try { const tr = await api('/api/templates'); if (tr.ok) TEMPLATES = await tr.json(); } catch (e) {}
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'grid';
+  document.getElementById('navAdmin').style.display = me.role === 'admin' ? '' : 'none';
+  updateUserChip(); setLang(lang); showView('dashboard');
+}
+function updateUserChip() {
+  document.getElementById('userName').textContent = me.displayName;
+  document.getElementById('userRole').textContent = t('role_' + me.role);
+  document.getElementById('avatar').textContent = (me.displayName || '?').trim().charAt(0).toUpperCase();
+  const od = allActions().filter(a => isOverdue(a.action)).length;
+  const badge = document.getElementById('overdueCnt');
+  badge.hidden = !od; badge.textContent = od;
+}
+function showView(v) {
+  view = v;
+  document.querySelectorAll('.navBtn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  render();
+}
+function allItems() {
+  const out = [];
+  for (const p of state.projects) for (const it of p.items) out.push({ project: p, item: it });
+  return out;
+}
+function allActions() {
+  const out = [];
+  for (const p of state.projects) for (const it of p.items)
+    for (const a of it.actions || []) out.push({ project: p, item: it, action: a });
+  return out;
+}
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const isOverdue = a => a.status !== 'done' && a.dueDate && a.dueDate < todayStr();
+/* ---- Plan de surveillance : complétude AMDEC (miroir de la règle serveur) ---- */
+const isCriticalItem = it => rpnOf(it) >= state.settings.thresholds.red || it.severity >= 9;
+function completenessOf(p) {
+  const issues = [];
+  if (!p.items.length) issues.push({ item: null, field: 'items', reason: 'no_items' });
+  p.items.forEach((it, idx) => {
+    const n = idx + 1;
+    for (const f of ['zone', 'process', 'failureMode', 'effect', 'cause', 'controls'])
+      if (!String(it[f] || '').trim()) issues.push({ item: n, field: f, reason: 'missing_field' });
+    for (const f of ['severity', 'occurrence', 'detection'])
+      if (!(Number.isInteger(it[f]) && it[f] >= 1 && it[f] <= 10))
+        issues.push({ item: n, field: f, reason: 'missing_rating' });
+    if (isCriticalItem(it)) {
+      const acts = it.actions || [];
+      if (!acts.length) issues.push({ item: n, field: 'actions', reason: 'critical_no_action' });
+      acts.forEach(a => {
+        if (!String(a.owner || '').trim()) issues.push({ item: n, field: 'owner', reason: 'critical_action_no_owner' });
+        if (!String(a.dueDate || '').trim()) issues.push({ item: n, field: 'dueDate', reason: 'critical_action_no_due' });
+      });
+    }
+  });
+  return { complete: issues.length === 0, issues };
+}
+function issueLabel(iss) {
+  const p = currentProject();
+  const fieldNames = { zone: colLabel(p, 'zone'), process: colLabel(p, 'process'),
+    failureMode: colLabel(p, 'failure'), effect: colLabel(p, 'effect'),
+    cause: colLabel(p, 'cause'), controls: colLabel(p, 'controls'),
+    severity: t('severity'), occurrence: t('occurrence'), detection: t('detection') };
+  if (iss.reason === 'no_items') return t('cpNoItems');
+  const prefix = t('cpRow') + ' ' + iss.item + ' : ';
+  if (iss.reason === 'critical_no_action') return prefix + t('cpCriticalNoAction');
+  if (iss.reason === 'critical_action_no_owner') return prefix + t('cpNoOwner');
+  if (iss.reason === 'critical_action_no_due') return prefix + t('cpNoDue');
+  return prefix + (fieldNames[iss.field] || iss.field) + ' — ' + t('cpMissing');
+}
+function render() {
+  const main = document.getElementById('main');
+  if (view === 'controlplan') main.innerHTML = viewControlPlan();
+  else if (view === 'dashboard') main.innerHTML = viewDashboard(), drawCharts();
+  else if (view === 'projects') main.innerHTML = openProjectId ? viewProject() : viewProjects();
+  else if (view === 'actions') main.innerHTML = viewActions();
+  else if (view === 'guides') main.innerHTML = viewGuides();
+  else if (view === 'admin') main.innerHTML = viewAdmin();
+  updateUserChip();
+}
+function kpi(value, label, glow) {
+  return '<div class="kpi" style="--glow:' + glow + '"><div class="v">' + value + '</div><div class="l">' + label + '</div></div>';
+}
+function viewDashboard() {
+  const items = allItems(), actions = allActions();
+  const reds = items.filter(x => levelOf(rpnOf(x.item)) === 'red').length;
+  const overdue = actions.filter(x => isOverdue(x.action)).length;
+  const avg = items.length ? Math.round(items.reduce((s, x) => s + rpnOf(x.item), 0) / items.length) : 0;
+  const top = [...items].sort((a, b) => rpnOf(b.item) - rpnOf(a.item)).slice(0, 8);
+  return '<div class="topBar"><div><h2>' + t('dashTitle') + '</h2><div class="sub">' + t('dashSub') + '</div></div></div>'
+    + '<div class="kpis">'
+    + kpi(state.projects.length, t('kProjects'), 'rgba(77,163,255,.3)')
+    + kpi(items.length, t('kItems'), 'rgba(245,166,35,.3)')
+    + kpi(reds, t('kRed'), 'rgba(255,82,82,.35)')
+    + kpi(overdue, t('kOverdue'), 'rgba(255,82,82,.35)')
+    + kpi(avg, t('kAvgRpn'), 'rgba(46,204,113,.3)')
+    + '</div>'
+    + '<div class="grid2"><div class="panel"><h3>📈 ' + t('pareto') + '</h3><canvas class="chart" id="paretoChart"></canvas></div>'
+    + '<div class="panel"><h3>🍩 ' + t('byZone') + '</h3><canvas class="chart" id="zoneChart"></canvas></div></div>'
+    + '<div class="panel"><h3>🔥 ' + t('topRisks') + '</h3>'
+    + (top.length ? '<table><tr><th>' + t('colProject') + '</th><th>' + t('colZone') + '</th><th>' + t('colFailure')
+      + '</th><th>' + t('colS') + '</th><th>' + t('colO') + '</th><th>' + t('colD') + '</th><th>' + t('colRpn')
+      + '</th><th>' + t('colAfter') + '</th></tr>'
+      + top.map(x => { const r = rpnOf(x.item), ra = rpnAfterOf(x.item);
+          return '<tr class="rowHover"><td>' + esc(x.project.name) + '</td><td>' + esc(x.item.zone) + '</td><td>'
+            + esc(x.item.failureMode) + '</td><td class="rateCell">' + x.item.severity + '</td><td class="rateCell">'
+            + x.item.occurrence + '</td><td class="rateCell">' + x.item.detection + '</td><td><span class="pill '
+            + levelOf(r) + ' rpn">' + r + '</span></td><td>' + (ra !== null
+              ? '<span class="pill ' + levelOf(ra) + '">' + ra + '</span> <span class="muted small">('
+                + Math.round((1 - ra / r) * 100) + '% ↓)</span>' : '<span class="muted">—</span>') + '</td></tr>'; }).join('')
+      + '</table>' : '<p class="muted">' + t('noData') + '</p>')
+    + '</div>';
+}
+function drawCharts() {
+  const items = allItems().sort((a, b) => rpnOf(b.item) - rpnOf(a.item)).slice(0, 10);
+  const pc = document.getElementById('paretoChart');
+  if (pc && items.length) {
+    const dpr = window.devicePixelRatio || 1, W = pc.clientWidth, H = pc.clientHeight;
+    pc.width = W * dpr; pc.height = H * dpr;
+    const ctx = pc.getContext('2d'); ctx.scale(dpr, dpr);
+    const max = Math.max(...items.map(x => rpnOf(x.item)));
+    const total = items.reduce((s, x) => s + rpnOf(x.item), 0);
+    const padL = 34, padB = 34, padT = 14, cw = (W - padL - 12) / items.length;
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.fillStyle = '#93a1b8'; ctx.font = '11px Segoe UI';
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - 8, H - padB); ctx.stroke();
+    let cum = 0; const pts = [];
+    items.forEach((x, i) => {
+      const r = rpnOf(x.item), h = (H - padB - padT) * r / max;
+      const bx = padL + i * cw + cw * 0.18, bw = cw * 0.64, by = H - padB - h;
+      const grad = ctx.createLinearGradient(0, by, 0, H - padB);
+      const col = levelOf(r) === 'red' ? '#ff5252' : levelOf(r) === 'yellow' ? '#f5c542' : '#2ecc71';
+      grad.addColorStop(0, col); grad.addColorStop(1, col + '55');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, h, [5, 5, 0, 0]); ctx.fill();
+      ctx.fillStyle = '#e8edf6'; ctx.textAlign = 'center';
+      ctx.fillText(r, bx + bw / 2, by - 5);
+      ctx.fillStyle = '#93a1b8';
+      const label = (x.item.failureMode || x.item.process || '').slice(0, 12);
+      ctx.save(); ctx.translate(bx + bw / 2, H - padB + 8); ctx.rotate(-0.5);
+      ctx.textAlign = 'right'; ctx.fillText(label, 0, 0); ctx.restore();
+      cum += r; pts.push([bx + bw / 2, padT + (H - padB - padT) * (1 - cum / total)]);
+    });
+    ctx.strokeStyle = '#4da3ff'; ctx.lineWidth = 2; ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+    ctx.fillStyle = '#4da3ff';
+    pts.forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, 7); ctx.fill(); });
+  }
+  const zc = document.getElementById('zoneChart');
+  if (zc) {
+    const byZone = {};
+    for (const x of allItems()) byZone[x.item.zone || '—'] = (byZone[x.item.zone || '—'] || 0) + 1;
+    const entries = Object.entries(byZone).sort((a, b) => b[1] - a[1]);
+    const dpr = window.devicePixelRatio || 1, W = zc.clientWidth, H = zc.clientHeight;
+    zc.width = W * dpr; zc.height = H * dpr;
+    const ctx = zc.getContext('2d'); ctx.scale(dpr, dpr);
+    if (!entries.length) return;
+    const colors = ['#f5a623', '#4da3ff', '#2ecc71', '#ff7847', '#b07bff', '#ff5252', '#35d0d8', '#f5c542'];
+    const total = entries.reduce((s, e) => s + e[1], 0);
+    const cx = Math.min(W * 0.36, 150), cy = H / 2, R = Math.min(H, W) * 0.36;
+    let ang = -Math.PI / 2;
+    entries.forEach((e, i) => {
+      const sweep = e[1] / total * Math.PI * 2;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, ang, ang + sweep); ctx.closePath(); ctx.fill();
+      ang += sweep;
+    });
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.58, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.font = '12.5px Segoe UI'; ctx.textAlign = 'left';
+    entries.slice(0, 8).forEach((e, i) => {
+      const ly = cy - entries.slice(0, 8).length * 11 + i * 22;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath(); ctx.roundRect(cx + R + 22, ly - 9, 12, 12, 3); ctx.fill();
+      ctx.fillStyle = '#e8edf6';
+      ctx.fillText(e[0].slice(0, 22) + ' · ' + e[1], cx + R + 42, ly + 2);
+    });
+  }
+}
+function riskBar(p) {
+  const counts = { green: 0, yellow: 0, red: 0 };
+  for (const it of p.items) counts[levelOf(rpnOf(it))]++;
+  const total = Math.max(1, p.items.length);
+  return '<div class="riskBar"><i style="width:' + counts.green / total * 100 + '%;background:var(--green)"></i>'
+    + '<i style="width:' + counts.yellow / total * 100 + '%;background:var(--yellow)"></i>'
+    + '<i style="width:' + counts.red / total * 100 + '%;background:var(--red)"></i></div>';
+}
+function viewProjects() {
+  return '<div class="topBar"><div><h2>' + t('projectsTitle') + '</h2><div class="sub">' + t('projectsSub') + '</div></div>'
+    + '<div class="spacer"></div>'
+    + (canEdit() ? '<button class="btn" onclick="startImport(null)">📥 ' + t('importBtn') + '</button>'
+      + '<button class="btn primary" onclick="openProjectModal(null)">＋ ' + t('newProject') + '</button>' : '')
+    + '</div><div class="toolbar"><select style="max-width:300px" onchange="projTypeFilter=this.value;render()">'
+    + '<option value="">' + t('allTypes') + '</option>'
+    + TYPE_ORDER.map(ty => '<option value="' + ty + '"' + (projTypeFilter === ty ? ' selected' : '') + '>'
+      + esc(typeName(ty)) + ' (' + state.projects.filter(x => normalizeType(x.type) === ty).length + ')</option>').join('')
+    + '</select>' + (me.role !== 'admin' ? '<span class="muted small">🔒 ' + t('myScope') + '</span>' : '') + '</div>'
+    + (!state.projects.length && me.role !== 'admin'
+        ? '<div class="panel"><p class="muted">🔒 ' + t('noAssigned') + '</p></div>' : '')
+    + '<div class="projGrid">'
+    + state.projects.filter(p => !projTypeFilter || normalizeType(p.type) === projTypeFilter).map(p => {
+        const reds = p.items.filter(it => levelOf(rpnOf(it)) === 'red').length;
+        return '<div class="projCard" onclick="openProject(\'' + p.id + '\')">'
+          + '<span class="pill blue">' + esc(typeName(p)) + '</span> '
+          + (reds ? '<span class="pill red">' + reds + ' ' + t('level_red') + '</span> ' : '')
+          + (() => { const c = completenessOf(p);
+              return c.complete ? '<span class="pill green">🛡️ ' + esc(planShort(p)) + ' ✓</span>'
+                : '<span class="pill yellow">🛡️ ' + esc(planShort(p)) + ' · ' + c.issues.length + '</span>'; })()
+          + '<h3 style="margin-top:10px">' + esc(p.name) + '</h3><p>' + esc(p.description || '') + '</p>'
+          + riskBar(p)
+          + '<div class="projMeta"><span>📋 ' + p.items.length + ' ' + t('items') + '</span>'
+          + '<span>👥 ' + esc((p.team || []).join(', ') || '—') + '</span>'
+          + '<span>' + t('revision') + ' ' + esc(p.revision || 'A') + '</span></div></div>';
+      }).join('')
+    + '</div>';
+}
+function openProject(id) { openProjectId = id; itemSearch = ''; itemZone = ''; itemLevel = ''; render(); }
+function currentProject() { return state.projects.find(p => p.id === openProjectId); }
+function viewProject() {
+  const p = currentProject();
+  if (!p) { openProjectId = null; return viewProjects(); }
+  const zones = [...new Set(p.items.map(it => it.zone).filter(Boolean))];
+  let items = p.items.map((it, idx) => ({ it, idx }));
+  if (itemSearch) { const q = itemSearch.toLowerCase();
+    items = items.filter(x => JSON.stringify(x.it).toLowerCase().includes(q)); }
+  if (itemZone) items = items.filter(x => x.it.zone === itemZone);
+  if (itemLevel) items = items.filter(x => levelOf(rpnOf(x.it)) === itemLevel);
+  items.sort((a, b) => rpnOf(b.it) - rpnOf(a.it));
+  return '<div class="topBar"><button class="btn small" onclick="openProjectId=null;render()">← ' + t('back') + '</button>'
+    + '<div><h2>' + esc(p.name) + '</h2><div class="sub">' + esc(typeName(p)) + ' · ' + t('revision') + ' '
+    + esc(p.revision || 'A') + ' · ' + t('team') + ' : ' + esc((p.team || []).join(', ') || '—') + '</div></div>'
+    + '<div class="spacer"></div>'
+    + '<button class="btn" onclick="downloadExport(\'xlsx\')">📗 ' + t('exportXlsx') + '</button>'
+    + '<button class="btn" onclick="downloadExport(\'pdf\')">📕 ' + t('exportPdf') + '</button>'
+    + (() => { const c = completenessOf(p);
+        return '<button class="btn primary" ' + (c.complete ? '' : 'disabled title="' + esc(t('cpIncomplete')) + '"')
+          + ' onclick="showView(\'controlplan\')">🛡️ ' + esc(planExtract(p)) + '</button>'; })()
+    + (canEdit() ? '<button class="btn" onclick="startImport(\'' + p.id + '\')">📥 ' + t('importBtn') + '</button>'
+      + '<button class="btn" onclick="openProjectModal(\'' + p.id + '\')">✏️ ' + t('editProject') + '</button>'
+      + '<button class="btn primary" onclick="openItemModal(null)">＋ ' + t('addItem') + '</button>' : '')
+    + '</div>'
+    + (() => { const c = completenessOf(p);
+        const totalChecks = Math.max(1, p.items.length * 9);
+        const pct = c.complete ? 100 : Math.max(0, Math.round((1 - c.issues.length / totalChecks) * 100));
+        return '<div class="panel cpPanel' + (c.complete ? ' ready' : '') + '" style="margin-bottom:16px">'
+          + '<h3 style="margin-bottom:4px">' + (c.complete ? '✅ ' : '🛡️ ') + esc(planTitle(p)) + ' — '
+          + (c.complete ? t('cpReady') : t('cpIncomplete')) + '</h3>'
+          + '<div class="muted small">' + t('cpRule') + '</div>'
+          + '<div class="progressBar"><i style="width:' + pct + '%"></i></div>'
+          + (c.complete ? '' : '<ul class="cpIssues">'
+            + c.issues.slice(0, 12).map(i => '<li><b>' + esc(issueLabel(i)) + '</b></li>').join('')
+            + (c.issues.length > 12 ? '<li>… +' + (c.issues.length - 12) + '</li>' : '') + '</ul>')
+          + '</div>'; })()
+    + '<div class="toolbar"><input class="search" placeholder="🔍 ' + t('search') + '" value="' + esc(itemSearch)
+    + '" oninput="itemSearch=this.value;renderProjectTable()">'
+    + '<select style="max-width:220px" onchange="itemZone=this.value;renderProjectTable()">'
+    + '<option value="">' + t('allZones') + '</option>'
+    + zones.map(z => '<option ' + (z === itemZone ? 'selected' : '') + ' value="' + esc(z) + '">' + esc(z) + '</option>').join('')
+    + '</select><select style="max-width:200px" onchange="itemLevel=this.value;renderProjectTable()">'
+    + '<option value="">' + t('allLevels') + '</option>'
+    + ['red', 'yellow', 'green'].map(l => '<option value="' + l + '" ' + (l === itemLevel ? 'selected' : '') + '>'
+      + t('level_' + l) + '</option>').join('')
+    + '</select><span class="muted small">' + t('rpnCalc') + ' · ' + t('thYellow') + ' ' + state.settings.thresholds.yellow
+    + ' · ' + t('thRed') + ' ' + state.settings.thresholds.red + '</span></div>'
+    + '<div class="panel" style="padding:6px 14px;overflow-x:auto"><table><thead><tr>'
+    + '<th>#</th><th>' + esc(colLabel(p, 'zone')) + '</th><th>' + esc(colLabel(p, 'process')) + '</th><th>'
+    + esc(colLabel(p, 'failure')) + '</th><th>' + esc(colLabel(p, 'effect')) + '</th><th>' + t('colS')
+    + '</th><th>' + esc(colLabel(p, 'cause')) + '</th><th>' + t('colO') + '</th><th>'
+    + esc(colLabel(p, 'controls')) + '</th><th>' + t('colD') + '</th><th>' + t('colRpn') + '</th><th>' + t('colAfter')
+    + '</th><th>' + t('colActions') + '</th><th></th></tr></thead><tbody id="itemRows">'
+    + projectRows(items) + '</tbody></table></div>';
+}
+function projectRows(items) {
+  return items.map(x => {
+    const it = x.it, r = rpnOf(it), ra = rpnAfterOf(it);
+    const openActs = (it.actions || []).filter(a => a.status !== 'done');
+    const od = openActs.some(isOverdue);
+    return '<tr class="rowHover"><td class="muted">' + (x.idx + 1) + '</td><td>' + esc(it.zone) + '</td><td>'
+      + esc(it.process) + '</td><td><b>' + esc(it.failureMode) + '</b></td><td>' + esc(it.effect)
+      + '</td><td class="rateCell">' + it.severity + '</td><td>' + esc(it.cause) + '</td><td class="rateCell">'
+      + it.occurrence + '</td><td>' + esc(it.controls) + '</td><td class="rateCell">' + it.detection
+      + '</td><td><span class="pill ' + levelOf(r) + ' rpn">' + r + '</span></td><td>'
+      + (ra !== null ? '<span class="pill ' + levelOf(ra) + '">' + ra + '</span>' : '<span class="muted">—</span>')
+      + '</td><td>' + (it.actions || []).length
+      + (od ? ' <span class="pill red">' + t('overdue') + '</span>' : '') + '</td>'
+      + '<td style="white-space:nowrap">' + (canEdit()
+        ? '<button class="btn small" onclick="openItemModal(\'' + it.id + '\')">✏️</button> '
+          + '<button class="btn small danger" onclick="deleteItem(\'' + it.id + '\')">🗑️</button>' : '')
+      + '</td></tr>';
+  }).join('') || '<tr><td colspan="14" class="muted" style="text-align:center;padding:26px">' + t('noData') + '</td></tr>';
+}
+function renderProjectTable() {
+  const p = currentProject(); if (!p) return;
+  let items = p.items.map((it, idx) => ({ it, idx }));
+  if (itemSearch) { const q = itemSearch.toLowerCase();
+    items = items.filter(x => JSON.stringify(x.it).toLowerCase().includes(q)); }
+  if (itemZone) items = items.filter(x => x.it.zone === itemZone);
+  if (itemLevel) items = items.filter(x => levelOf(rpnOf(x.it)) === itemLevel);
+  items.sort((a, b) => rpnOf(b.it) - rpnOf(a.it));
+  document.getElementById('itemRows').innerHTML = projectRows(items);
+}
+/* ---- Plan de surveillance : génération, édition, export ---- */
+function controlPlanData(p) {
+  const en = lang === 'en';
+  const cfg = typeCfg(p);
+  const saved = p.controlPlan || {};
+  const header = Object.assign({ partNumber: '', partName: '', customer: '', supplier: '',
+    phase: loc(cfg.plan.phase), approvals: { quality: '', production: '', customer: '' } }, saved.header || {});
+  header.approvals = Object.assign({ quality: '', production: '', customer: '' }, header.approvals || {});
+  const savedRows = saved.rows || {};
+  const rows = p.items.map((it, idx) => {
+    const r = rpnOf(it), level = levelOf(r);
+    const defaults = {
+      step: (it.zone ? it.zone + ' — ' : '') + (it.process || ''),
+      equipment: ['machine', 'maintenance', 'safety'].includes(normalizeType(p.type)) ? (it.zone || '') : '',
+      characteristic: it.failureMode || '',
+      class: it.severity >= 9 ? 'CC' : (level === 'red' ? 'SC' : ''), spec: '',
+      method: it.controls || '',
+      frequency: loc(cfg.plan.freq[level]),
+      sample: loc(cfg.plan.sample[level]),
+      owner: ((it.actions || []).find(a => a.owner) || {}).owner || (p.team || [])[0] || '',
+      reaction: loc(cfg.plan.reaction)
+    };
+    return Object.assign({ no: idx + 1, itemId: it.id, rpn: r }, defaults, savedRows[it.id] || {});
+  });
+  return { header, rows };
+}
+function ensureControlPlan(p) {
+  if (!p.controlPlan) p.controlPlan = { header: {}, rows: {} };
+  if (!p.controlPlan.header) p.controlPlan.header = {};
+  if (!p.controlPlan.rows) p.controlPlan.rows = {};
+  return p.controlPlan;
+}
+function cpHeader(field, value) {
+  const p = currentProject(); if (!p || !canEdit()) return;
+  ensureControlPlan(p).header[field] = value; persist();
+}
+function cpApproval(field, value) {
+  const p = currentProject(); if (!p || !canEdit()) return;
+  const cp = ensureControlPlan(p);
+  cp.header.approvals = Object.assign({}, cp.header.approvals, { [field]: value }); persist();
+}
+function cpRow(itemId, field, value) {
+  const p = currentProject(); if (!p || !canEdit()) return;
+  const cp = ensureControlPlan(p);
+  cp.rows[itemId] = Object.assign({}, cp.rows[itemId], { [field]: value }); persist();
+  if (field === 'spec') render();
+}
+function viewControlPlan() {
+  const p = currentProject();
+  if (!p) { view = 'projects'; return viewProjects(); }
+  const check = completenessOf(p);
+  if (!check.complete) { view = 'projects'; return viewProject(); }
+  const plan = controlPlanData(p), h = plan.header;
+  const dis = canEdit() ? '' : ' disabled';
+  const hField = (label, field, val) => '<div><label>' + label + '</label><input value="' + esc(val || '')
+    + '"' + dis + ' onchange="cpHeader(\'' + field + '\',this.value)"></div>';
+  const aField = (label, field, val) => '<div><label>' + label + '</label><input value="' + esc(val || '')
+    + '"' + dis + ' onchange="cpApproval(\'' + field + '\',this.value)"></div>';
+  const cell = (r, field) => '<td><input value="' + esc(r[field] || '') + '"' + dis
+    + ' onchange="cpRow(\'' + r.itemId + '\',\'' + field + '\',this.value)"></td>';
+  const missingSpec = plan.rows.filter(r => !String(r.spec || '').trim()).length;
+  return '<div class="topBar"><button class="btn small" onclick="showView(\'projects\')">← ' + t('cpBackFmea') + '</button>'
+    + '<div><h2>🛡️ ' + esc(planTitle(p)) + '</h2><div class="sub">' + esc(p.name) + ' · ' + esc(typeName(p)) + ' · ' + t('revision') + ' '
+    + esc(p.revision || 'A') + ' · ' + todayStr() + '</div></div><div class="spacer"></div>'
+    + '<button class="btn" onclick="downloadControlPlan(\'xlsx\')">📗 ' + t('exportXlsx') + '</button>'
+    + '<button class="btn primary" onclick="downloadControlPlan(\'pdf\')">📕 ' + t('exportPdf') + '</button></div>'
+    + '<div class="panel" style="margin-bottom:16px"><div class="formGrid">'
+    + hField(loc(planCfg(p).ref), 'partNumber', h.partNumber) + hField(loc(planCfg(p).refName), 'partName', h.partName)
+    + hField(loc(planCfg(p).customer), 'customer', h.customer) + hField(loc(planCfg(p).supplier), 'supplier', h.supplier)
+    + hField(t('cpPhase'), 'phase', h.phase)
+    + '<div><label>' + t('team') + '</label><input value="' + esc((p.team || []).join(', ')) + '" disabled></div>'
+    + '</div><h3 style="margin:18px 0 10px;font-size:14px">✍️ ' + t('cpApprovals') + '</h3><div class="formGrid">'
+    + aField(t('cpApprQuality'), 'quality', h.approvals.quality)
+    + aField(t('cpApprProduction'), 'production', h.approvals.production)
+    + aField(t('cpApprCustomer'), 'customer', h.approvals.customer)
+    + '</div><p class="muted small" style="margin-top:12px">' + t('cpHint') + ' ' + t('cpClassHint')
+    + (missingSpec ? ' <b style="color:var(--yellow)">⚠️ ' + missingSpec + ' ' + t('cpSpecWarn') + '</b>' : '')
+    + '</p></div>'
+    + '<div class="panel" style="padding:6px 14px;overflow-x:auto"><table class="cpTable"><thead><tr>'
+    + '<th>#</th><th>' + esc(loc(planCfg(p).step)) + '</th><th>' + esc(loc(planCfg(p).equipment)) + '</th><th>'
+    + esc(loc(planCfg(p).characteristic)) + '</th><th>' + t('cpColClass') + '</th><th>'
+    + esc(loc(planCfg(p).spec)) + '</th><th>' + esc(loc(planCfg(p).method))
+    + '</th><th>' + t('cpColFreq') + '</th><th>' + t('cpColSample') + '</th><th>' + t('cpColOwner')
+    + '</th><th>' + t('cpColReaction') + '</th><th>' + t('cpRow') + ' AMDEC</th><th>' + t('colRpn') + '</th>'
+    + '</tr></thead><tbody>'
+    + plan.rows.map(r => '<tr><td class="muted">' + r.no + '</td>'
+      + cell(r, 'step') + cell(r, 'equipment') + cell(r, 'characteristic')
+      + '<td>' + (r.class ? '<span class="pill ' + (r.class === 'CC' ? 'red' : 'yellow') + '">' + r.class + '</span>' : '—') + '</td>'
+      + cell(r, 'spec') + cell(r, 'method') + cell(r, 'frequency') + cell(r, 'sample')
+      + cell(r, 'owner') + cell(r, 'reaction')
+      + '<td class="muted">' + r.no + '</td><td><span class="pill ' + levelOf(r.rpn) + ' rpn">' + r.rpn + '</span></td></tr>').join('')
+    + '</tbody></table></div>';
+}
+async function downloadControlPlan(kind) {
+  const p = currentProject(); if (!p) return;
+  const r = await api('/api/export/control-plan/' + kind + '?project=' + p.id + '&lang=' + lang);
+  if (!r.ok) { toast(t('cpIncomplete')); return; }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = planTitle(p).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '-') + '-'
+    + p.name.replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '-') + '.' + kind;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function viewActions() {
+  let list = allActions();
+  if (actionFilter === 'open') list = list.filter(x => x.action.status !== 'done');
+  if (actionFilter === 'overdue') list = list.filter(x => isOverdue(x.action));
+  if (actionFilter === 'done') list = list.filter(x => x.action.status === 'done');
+  list.sort((a, b) => (a.action.dueDate || '9999').localeCompare(b.action.dueDate || '9999'));
+  const btn = (f, label) => '<button class="btn small' + (actionFilter === f ? ' primary' : '')
+    + '" onclick="actionFilter=\'' + f + '\';render()">' + label + '</button>';
+  return '<div class="topBar"><div><h2>' + t('actionsTitle') + '</h2><div class="sub">' + t('actionsSub') + '</div></div></div>'
+    + '<div class="toolbar">' + btn('all', t('filterAll')) + btn('open', t('filterOpen'))
+    + btn('overdue', '🔴 ' + t('filterOverdue')) + btn('done', t('filterDone')) + '</div>'
+    + '<div class="panel" style="padding:6px 14px;overflow-x:auto"><table><tr><th>' + t('colAction') + '</th><th>'
+    + t('colProject') + '</th><th>' + t('colFailure') + '</th><th>' + t('colOwner') + '</th><th>' + t('colDue')
+    + '</th><th>' + t('colStatus') + '</th><th>' + t('beforeAfter') + '</th></tr>'
+    + (list.map(x => {
+        const a = x.action, od = isOverdue(a), r = rpnOf(x.item), ra = rpnAfterOf(x.item);
+        return '<tr class="rowHover"><td><b>' + esc(a.description) + '</b></td><td>' + esc(x.project.name)
+          + '</td><td>' + esc(x.item.failureMode) + '</td><td>' + esc(a.owner || '—') + '</td><td class="'
+          + (od ? 'overdue' : '') + '">' + esc(a.dueDate || '—') + (od ? ' (' + t('overdue') + ')' : '')
+          + (a.dueDate === todayStr() && a.status !== 'done' ? ' (' + t('dueToday') + ')' : '') + '</td><td>'
+          + (canEdit()
+            ? '<select style="width:auto;padding:5px 9px" onchange="setActionStatus(\'' + x.project.id + '\',\''
+              + x.item.id + '\',\'' + a.id + '\',this.value)">'
+              + ['open', 'in_progress', 'done'].map(s => '<option value="' + s + '"'
+                + (a.status === s ? ' selected' : '') + '>' + t('st_' + s) + '</option>').join('') + '</select>'
+            : '<span class="pill ' + (a.status === 'done' ? 'green' : a.status === 'in_progress' ? 'blue' : 'grey')
+              + '">' + t('st_' + a.status) + '</span>')
+          + '</td><td><span class="pill ' + levelOf(r) + '">' + r + '</span>'
+          + (ra !== null ? ' → <span class="pill ' + levelOf(ra) + '">' + ra + '</span>' : '') + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:26px">' + t('noData') + '</td></tr>')
+    + '</table></div>';
+}
+function setActionStatus(pid, iid, aid, status) {
+  const p = state.projects.find(x => x.id === pid);
+  const it = p && p.items.find(x => x.id === iid);
+  const a = it && (it.actions || []).find(x => x.id === aid);
+  if (a) { a.status = status; p.updatedAt = new Date().toISOString(); persist(); render(); }
+}
+function viewGuides() {
+  const table = (title, key) => '<div class="panel"><h3>' + title + '</h3><table>'
+    + GUIDES[key][lang].map((d, i) => {
+        const v = i + 1;
+        const col = v >= 8 ? 'red' : v >= 5 ? 'yellow' : 'green';
+        return '<tr><td style="width:52px"><span class="pill ' + col + '">' + v + '</span></td><td>' + esc(d) + '</td></tr>';
+      }).join('') + '</table></div>';
+  return '<div class="topBar"><div><h2>' + t('guidesTitle') + '</h2><div class="sub">' + t('guidesSub') + '</div></div></div>'
+    + '<div class="guideGrid">' + table('🎯 ' + t('guideS'), 'S') + table('🔁 ' + t('guideO'), 'O')
+    + table('🔍 ' + t('guideD'), 'D') + '</div>'
+    + '<div class="panel" style="margin-top:16px"><h3>🧩 ' + t('typesTitle') + '</h3><table>'
+    + TYPE_ORDER.map(ty => '<tr><td style="white-space:nowrap"><span class="pill blue">' + esc(typeCfg(ty).code)
+      + '</span> <b>' + esc(typeName(ty)) + '</b></td><td>' + esc(loc(typeCfg(ty).desc))
+      + '</td><td class="muted">→ ' + esc(planTitle(ty)) + '</td></tr>').join('')
+    + '</table></div>'
+    + '<div class="panel" style="margin-top:16px"><h3>🧮 ' + t('rpnCalc') + '</h3><p class="muted">'
+    + (lang === 'fr'
+      ? 'L\'IPR (indice de priorité de risque) multiplie les trois cotations. Au-delà du seuil rouge, une action corrective est prioritaire ; après action, recotez et comparez l\'IPR avant / après.'
+      : 'The RPN (risk priority number) multiplies the three ratings. Above the red threshold, corrective action is a priority; after action, re-rate and compare RPN before / after.')
+    + '</p></div>';
+}
+function viewAdmin() {
+  const th = state.settings.thresholds;
+  const comp = state.settings.company || { name: '', logo: '' };
+  pendingLogo = null;
+  return '<div class="topBar"><div><h2>' + t('adminTitle') + '</h2><div class="sub">' + t('adminSub') + '</div></div></div>'
+    + '<div class="panel" style="margin-bottom:16px"><h3>🏢 ' + t('companyTitle') + '</h3>'
+    + '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">'
+    + '<div style="min-width:220px;max-width:320px;flex:1"><div class="field" style="margin-bottom:12px"><label>' + t('companyName') + '</label>'
+    + '<input id="compName" value="' + esc(comp.name || '') + '" placeholder="Ex. Atelier Démo Industrie"></div>'
+    + '<div class="field" style="margin-bottom:12px"><label>' + t('companyLogo') + '</label>'
+    + '<input type="file" id="compLogo" accept="image/png,image/jpeg" onchange="onCompanyLogo(this)"></div>'
+    + '<p class="muted small">' + t('logoHint') + '</p>'
+    + '<button class="btn primary" onclick="saveCompany()">' + t('saveCompany') + '</button> '
+    + '<button class="btn" onclick="removeCompanyLogo()">' + t('removeLogo') + '</button></div>'
+    + '<div style="background:#fff;border:1px solid var(--border,#d0d7e3);border-radius:12px;padding:14px;min-width:240px;min-height:96px;display:flex;align-items:center;justify-content:center">'
+    + '<img id="compLogoPreview" alt="logo" style="max-width:260px;max-height:84px;' + (comp.logo ? '' : 'display:none') + '"'
+    + (comp.logo ? ' src="' + comp.logo + '"' : '') + '>'
+    + '<span id="compLogoNone" class="muted"' + (comp.logo ? ' style="display:none"' : '') + '>' + t('noLogo') + '</span>'
+    + '</div></div></div>'
+    + '<div class="grid2"><div class="panel"><h3>👥 ' + t('users') + '</h3>'
+    + '<table><tr><th>' + t('username') + '</th><th>' + t('displayName') + '</th><th>' + t('role') + '</th><th>' + t('assignedProjects') + '</th><th></th></tr>'
+    + state.users.map(u => '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.displayName) + '</td><td>'
+      + '<span class="pill ' + (u.role === 'admin' ? 'red' : u.role === 'editor' ? 'blue' : 'grey') + '">'
+      + t('role_' + u.role) + '</span></td><td class="small">' + (u.role === 'admin' ? '<span class="pill green">' + t('allProjects') + '</span>'
+        : ((u.projectIds || []).map(id => { const pr = state.projects.find(x => x.id === id);
+            return pr ? '<span class="pill blue">' + esc(pr.name) + '</span>' : ''; }).join(' ')
+          || '<span class="muted">—</span>')) + '</td><td style="white-space:nowrap">'
+      + '<button class="btn small" onclick="openUserModal(\'' + u.id + '\')">✏️</button> '
+      + (u.id !== me.id ? '<button class="btn small danger" onclick="deleteUser(\'' + u.id + '\')">🗑️</button>' : '')
+      + '</td></tr>').join('')
+    + '</table><div style="margin-top:14px"><button class="btn primary" onclick="openUserModal(null)">＋ '
+    + t('addUser') + '</button></div></div>'
+    + '<div class="panel"><h3>🎚️ ' + t('thresholds') + '</h3>'
+    + '<div class="field" style="margin-bottom:12px"><label>' + t('thYellow') + '</label>'
+    + '<input type="number" id="thYellow" min="1" max="1000" value="' + th.yellow + '"></div>'
+    + '<div class="field" style="margin-bottom:14px"><label>' + t('thRed') + '</label>'
+    + '<input type="number" id="thRed" min="1" max="1000" value="' + th.red + '"></div>'
+    + '<button class="btn primary" onclick="saveThresholds()">' + t('saveSettings') + '</button></div></div>';
+}
+function saveThresholds() {
+  const y = +document.getElementById('thYellow').value, r = +document.getElementById('thRed').value;
+  if (y > 0 && r > y) { state.settings.thresholds = { yellow: y, red: r }; persist(); toast(t('saved')); render(); }
+}
+function onCompanyLogo(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (!['image/png', 'image/jpeg'].includes(f.type)) { toast(t('logoBadType')); input.value = ''; return; }
+  if (f.size > 1500000) { toast(t('logoTooLarge')); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingLogo = String(reader.result || '');
+    const img = document.getElementById('compLogoPreview');
+    img.src = pendingLogo; img.style.display = '';
+    document.getElementById('compLogoNone').style.display = 'none';
+  };
+  reader.readAsDataURL(f);
+}
+function removeCompanyLogo() {
+  pendingLogo = '';
+  const img = document.getElementById('compLogoPreview');
+  img.removeAttribute('src'); img.style.display = 'none';
+  document.getElementById('compLogoNone').style.display = '';
+  const input = document.getElementById('compLogo'); if (input) input.value = '';
+}
+async function saveCompany() {
+  const comp = state.settings.company || { name: '', logo: '' };
+  const body = { name: document.getElementById('compName').value.trim(),
+    logo: pendingLogo === null ? (comp.logo || '') : pendingLogo };
+  const r = await api('/api/company', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body) });
+  if (!r.ok) { toast(t('logoBadType')); return; }
+  state.settings.company = (await r.json()).company;
+  pendingLogo = null; toast(t('saved')); render();
+}
+/* ---- Modals ---- */
+function openModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalBack').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBack').classList.remove('open'); }
+document.getElementById('modalBack').addEventListener('click', e => { if (e.target.id === 'modalBack') closeModal(); });
+function openProjectModal(id) {
+  const p = id ? state.projects.find(x => x.id === id) : null;
+  openModal('<h3>' + (p ? t('projectEdit') : t('projectNew')) + '</h3><div class="formGrid">'
+    + '<div class="full"><label>' + t('projName') + '</label><input id="fName" value="' + esc(p ? p.name : '') + '"></div>'
+    + '<div><label>' + t('projType') + '</label><select id="fType" onchange="updateTypeDesc()">'
+    + TYPE_ORDER.map(x => '<option value="' + x + '"'
+      + ((p ? normalizeType(p.type) : 'process') === x ? ' selected' : '') + '>' + esc(typeName(x)) + '</option>').join('')
+    + '</select><div class="rateDesc" id="fTypeDesc"></div></div>'
+    + '<div><label>' + t('projRev') + '</label><input id="fRev" value="' + esc(p ? p.revision || 'A' : 'A') + '"></div>'
+    + '<div class="full"><label>' + t('projDesc') + '</label><textarea id="fDesc" rows="2">' + esc(p ? p.description || '' : '') + '</textarea></div>'
+    + '<div class="full"><label>' + t('projTeam') + '</label><input id="fTeam" value="'
+    + esc(p ? (p.team || []).join(', ') : '') + '"></div>'
+    + (p ? '' : '<div class="full"><label style="display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--text)">'
+      + '<input type="checkbox" id="fExamples" checked style="width:auto"> ' + t('includeExamples') + '</label></div>')
+    + '</div>'
+    + '<div class="modalFoot">'
+    + (p ? '<button class="btn danger" style="margin-right:auto" onclick="deleteProject(\'' + p.id + '\')">🗑️ ' + t('del') + '</button>' : '')
+    + '<button class="btn" onclick="closeModal()">' + t('cancel') + '</button>'
+    + '<button class="btn primary" onclick="saveProject(' + (p ? '\'' + p.id + '\'' : 'null') + ')">' + t('save') + '</button></div>');
+  updateTypeDesc();
+}
+function updateTypeDesc() {
+  const sel = document.getElementById('fType'), d = document.getElementById('fTypeDesc');
+  if (sel && d) d.textContent = loc(typeCfg(sel.value).desc) + ' → ' + planTitle(sel.value);
+}
+function saveProject(id) {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) return;
+  const data = { name, type: document.getElementById('fType').value,
+    revision: document.getElementById('fRev').value.trim() || 'A',
+    description: document.getElementById('fDesc').value.trim(),
+    team: document.getElementById('fTeam').value.split(',').map(s => s.trim()).filter(Boolean),
+    updatedAt: new Date().toISOString() };
+  if (id) Object.assign(state.projects.find(x => x.id === id), data);
+  else {
+    const ex = document.getElementById('fExamples');
+    state.projects.push(Object.assign({ id: uid(),
+      items: ex && ex.checked ? exampleItems(data.type) : [], createdAt: data.updatedAt }, data));
+  }
+  persist(); closeModal(); toast(t('saved')); render();
+}
+function deleteProject(id) {
+  if (!confirm(t('confirmDelProject'))) return;
+  state.projects = state.projects.filter(x => x.id !== id);
+  if (openProjectId === id) openProjectId = null;
+  persist(); closeModal(); toast(t('deleted')); render();
+}
+function ratingSelect(id, key, value) {
+  return '<select id="' + id + '" onchange="document.getElementById(\'' + id + 'Desc\').textContent='
+    + 'GUIDES[\'' + key + '\'][lang][this.value-1];updateModalRpn()">'
+    + GUIDES[key][lang].map((d, i) => '<option value="' + (i + 1) + '"'
+      + (value === i + 1 ? ' selected' : '') + '>' + (i + 1) + ' — ' + esc(d.slice(0, 46)) + '</option>').join('')
+    + '</select><div class="rateDesc" id="' + id + 'Desc">' + esc(GUIDES[key][lang][value - 1]) + '</div>';
+}
+let modalActions = [];
+function openItemModal(itemId) {
+  const p = currentProject();
+  const it = itemId ? p.items.find(x => x.id === itemId) : null;
+  modalActions = it ? JSON.parse(JSON.stringify(it.actions || [])) : [];
+  const v = (f, d) => it ? it[f] : d;
+  openModal('<h3>' + (it ? t('itemEdit') : t('itemNew')) + '</h3><div class="formGrid">'
+    + '<div><label>' + esc(colLabel(p, 'zone')) + '</label><input id="fZone" value="' + esc(v('zone', '')) + '"></div>'
+    + '<div><label>' + esc(colLabel(p, 'process')) + '</label><input id="fProcess" value="' + esc(v('process', '')) + '"></div>'
+    + '<div class="full"><label>' + esc(colLabel(p, 'failure')) + '</label><input id="fFailure" value="' + esc(v('failureMode', '')) + '"></div>'
+    + '<div class="full"><label>' + esc(colLabel(p, 'effect')) + '</label><textarea id="fEffect" rows="2">' + esc(v('effect', '')) + '</textarea></div>'
+    + '<div><label>' + t('severity') + '</label>' + ratingSelect('fS', 'S', v('severity', 5)) + '</div>'
+    + '<div><label>' + esc(colLabel(p, 'cause')) + '</label><textarea id="fCause" rows="2">' + esc(v('cause', '')) + '</textarea></div>'
+    + '<div><label>' + t('occurrence') + '</label>' + ratingSelect('fO', 'O', v('occurrence', 5)) + '</div>'
+    + '<div><label>' + esc(colLabel(p, 'controls')) + '</label><textarea id="fControls" rows="2">' + esc(v('controls', '')) + '</textarea></div>'
+    + '<div><label>' + t('detection') + '</label>' + ratingSelect('fD', 'D', v('detection', 5)) + '</div>'
+    + '<div><label>' + t('rpnCalc') + '</label><div id="modalRpn" style="font-size:26px;font-weight:800"></div></div>'
+    + '</div><h3 style="margin-top:22px;font-size:15px">✅ ' + t('colActions') + '</h3>'
+    + '<div id="actionRows"></div>'
+    + '<button class="btn small" onclick="addModalAction()">＋ ' + t('addAction') + '</button>'
+    + '<div class="modalFoot"><button class="btn" onclick="closeModal()">' + t('cancel') + '</button>'
+    + '<button class="btn primary" onclick="saveItem(' + (it ? '\'' + it.id + '\'' : 'null') + ')">' + t('save') + '</button></div>');
+  renderModalActions(); updateModalRpn();
+}
+function updateModalRpn() {
+  const el = document.getElementById('modalRpn'); if (!el) return;
+  const r = +document.getElementById('fS').value * +document.getElementById('fO').value * +document.getElementById('fD').value;
+  el.innerHTML = '<span class="pill ' + levelOf(r) + '" style="font-size:20px;padding:4px 16px">' + r + '</span>';
+}
+function renderModalActions() {
+  const box = document.getElementById('actionRows');
+  box.innerHTML = modalActions.map((a, i) =>
+    '<div class="actionRow"><div><label>' + t('colAction') + '</label>'
+    + '<input value="' + esc(a.description) + '" oninput="modalActions[' + i + '].description=this.value"></div>'
+    + '<div><label>' + t('colOwner') + '</label><input value="' + esc(a.owner || '')
+    + '" oninput="modalActions[' + i + '].owner=this.value"></div>'
+    + '<div><label>' + t('colDue') + '</label><input type="date" value="' + esc(a.dueDate || '')
+    + '" onchange="modalActions[' + i + '].dueDate=this.value"></div>'
+    + '<div><label>' + t('colStatus') + '</label><select onchange="modalActions[' + i + '].status=this.value">'
+    + ['open', 'in_progress', 'done'].map(s => '<option value="' + s + '"'
+      + (a.status === s ? ' selected' : '') + '>' + t('st_' + s) + '</option>').join('') + '</select></div>'
+    + '<button class="btn small danger" onclick="modalActions.splice(' + i + ',1);renderModalActions()">✕</button></div>'
+    + '<div class="actionRow" style="grid-template-columns:1fr 1fr 1fr 2fr"><div><label>' + t('newRatings')
+    + ' — S (' + t('optional') + ')</label><input type="number" min="1" max="10" value="' + (a.newS || '')
+    + '" onchange="modalActions[' + i + '].newS=this.value?+this.value:null"></div>'
+    + '<div><label>O</label><input type="number" min="1" max="10" value="' + (a.newO || '')
+    + '" onchange="modalActions[' + i + '].newO=this.value?+this.value:null"></div>'
+    + '<div><label>D</label><input type="number" min="1" max="10" value="' + (a.newD || '')
+    + '" onchange="modalActions[' + i + '].newD=this.value?+this.value:null"></div><div></div></div>'
+  ).join('');
+}
+function addModalAction() {
+  modalActions.push({ id: uid(), description: '', owner: '', dueDate: '', status: 'open', newS: null, newO: null, newD: null });
+  renderModalActions();
+}
+function saveItem(itemId) {
+  const p = currentProject();
+  const data = { zone: document.getElementById('fZone').value.trim(),
+    process: document.getElementById('fProcess').value.trim(),
+    failureMode: document.getElementById('fFailure').value.trim(),
+    effect: document.getElementById('fEffect').value.trim(),
+    severity: +document.getElementById('fS').value,
+    cause: document.getElementById('fCause').value.trim(),
+    occurrence: +document.getElementById('fO').value,
+    controls: document.getElementById('fControls').value.trim(),
+    detection: +document.getElementById('fD').value,
+    actions: modalActions.filter(a => a.description.trim()) };
+  if (itemId) Object.assign(p.items.find(x => x.id === itemId), data);
+  else p.items.push(Object.assign({ id: uid() }, data));
+  p.updatedAt = new Date().toISOString();
+  persist(); closeModal(); toast(t('saved')); render();
+}
+function deleteItem(itemId) {
+  if (!confirm(t('confirmDelItem'))) return;
+  const p = currentProject();
+  p.items = p.items.filter(x => x.id !== itemId);
+  p.updatedAt = new Date().toISOString();
+  persist(); toast(t('deleted')); render();
+}
+function openUserModal(id) {
+  const u = id ? state.users.find(x => x.id === id) : null;
+  openModal('<h3>' + (u ? t('editProject').replace(t('projName'), '') : t('addUser')) + '</h3><div class="formGrid">'
+    + '<div><label>' + t('username') + '</label><input id="uName" value="' + esc(u ? u.username : '') + '"'
+    + (u ? ' disabled' : '') + '></div>'
+    + '<div><label>' + t('displayName') + '</label><input id="uDisplay" value="' + esc(u ? u.displayName : '') + '"></div>'
+    + '<div><label>' + (u ? t('newPassword') : t('password')) + '</label><input id="uPass" type="password"></div>'
+    + '<div><label>' + t('role') + '</label><select id="uRole" onchange="toggleScopeBox()">'
+    + ['admin', 'editor', 'viewer'].map(r => '<option value="' + r + '"'
+      + (u && u.role === r ? ' selected' : '') + '>' + t('role_' + r) + '</option>').join('') + '</select></div>'
+    + '<div class="full" id="uScopeBox"><label>' + t('assignedProjects') + '</label>'
+    + '<div style="max-height:180px;overflow:auto;border:1px solid var(--border,#334155);border-radius:10px;padding:10px">'
+    + (state.projects.length ? state.projects.map(pr =>
+        '<label style="display:flex;gap:9px;align-items:center;font-size:13.5px;padding:3px 0">'
+        + '<input type="checkbox" class="uProj" value="' + pr.id + '" style="width:auto"'
+        + (u && (u.projectIds || []).includes(pr.id) ? ' checked' : '') + '> '
+        + esc(pr.name) + ' <span class="muted small">(' + esc(typeName(pr)) + ')</span></label>').join('')
+      : '<span class="muted">' + t('noData') + '</span>')
+    + '</div><div class="muted small" style="margin-top:6px">' + t('scopeHint') + '</div></div></div>'
+    + '<div class="modalFoot"><button class="btn" onclick="closeModal()">' + t('cancel') + '</button>'
+    + '<button class="btn primary" onclick="saveUser(' + (u ? '\'' + u.id + '\'' : 'null') + ')">' + t('save') + '</button></div>');
+  toggleScopeBox();
+}
+function toggleScopeBox() {
+  const role = document.getElementById('uRole'), box = document.getElementById('uScopeBox');
+  if (role && box) box.style.display = role.value === 'admin' ? 'none' : '';
+}
+async function saveUser(id) {
+  const body = { displayName: document.getElementById('uDisplay').value.trim(),
+    role: document.getElementById('uRole').value,
+    projectIds: [...document.querySelectorAll('.uProj:checked')].map(c => c.value) };
+  const pw = document.getElementById('uPass').value;
+  if (pw) body.password = pw;
+  let r;
+  if (id) r = await api('/api/users/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  else {
+    body.username = document.getElementById('uName').value.trim();
+    if (!body.username || !pw) return;
+    r = await api('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  if (!r.ok) { toast(t('userExists')); return; }
+  const s = await (await api('/api/state')).json();
+  state.users = s.users; closeModal(); toast(t('saved')); render();
+}
+async function deleteUser(id) {
+  if (!confirm(t('confirmDelUser'))) return;
+  await api('/api/users/' + id, { method: 'DELETE' });
+  state.users = state.users.filter(u => u.id !== id);
+  toast(t('deleted')); render();
+}
+/* ---- Import / Export ---- */
+let importTargetProject = null;
+function startImport(projectId) {
+  importTargetProject = projectId;
+  document.getElementById('importFile').click();
+}
+document.getElementById('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const r = await api('/api/import', { method: 'POST', headers: { 'x-filename': file.name }, body: file });
+  const data = await r.json();
+  if (!r.ok) { toast(t('importFail')); return; }
+  const items = data.items;
+  const targetProj = importTargetProject ? state.projects.find(x => x.id === importTargetProject) : null;
+  openModal('<h3>📥 ' + t('importTitle') + '</h3><p style="margin-bottom:16px"><b>' + items.length + '</b> '
+    + t('importDone') + ' — ' + esc(file.name) + '</p>'
+    + '<div style="margin-bottom:16px"><label>' + t('importType') + '</label><select id="impType">'
+    + TYPE_ORDER.map(x => '<option value="' + x + '"'
+      + ((targetProj ? normalizeType(targetProj.type) : 'process') === x ? ' selected' : '') + '>'
+      + esc(typeName(x)) + '</option>').join('') + '</select></div>'
+    + '<div class="modalFoot" style="justify-content:flex-start">'
+    + '<button class="btn primary" id="impNew">' + t('importAsNew') + '</button>'
+    + (importTargetProject ? '<button class="btn" id="impInto">' + t('importInto') + '</button>' : '')
+    + '<button class="btn" onclick="closeModal()">' + t('cancel') + '</button></div>');
+  document.getElementById('impNew').onclick = () => {
+    const p = { id: uid(), name: file.name.replace(/\.(xls|xlsx|csv)$/i, ''),
+      type: document.getElementById('impType').value,
+      description: '', team: [], revision: 'A', items,
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    state.projects.push(p); persist(); closeModal(); openProject(p.id); toast(t('saved'));
+  };
+  const into = document.getElementById('impInto');
+  if (into) into.onclick = () => {
+    const p = state.projects.find(x => x.id === importTargetProject);
+    p.items.push(...items); p.updatedAt = new Date().toISOString();
+    persist(); closeModal(); render(); toast(t('saved'));
+  };
+});
+async function downloadExport(kind) {
+  const p = currentProject(); if (!p) return;
+  const r = await api('/api/export/' + kind + '?project=' + p.id + '&lang=' + lang);
+  if (!r.ok) { toast('Export error'); return; }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FMEA-' + p.name.replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '-') + '.' + kind;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+setLang(lang);
+if (token) loadState();
+</script>
+</body>
+</html>

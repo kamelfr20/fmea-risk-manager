@@ -1,0 +1,10 @@
+# Données locales — jamais publiées
+data/
+app/data/
+*.sqlite
+*.db
+*.log
+serveur.log
+node_modules/
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
